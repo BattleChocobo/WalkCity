@@ -1,37 +1,38 @@
-"""Shape drawing utilities."""
+"""Utility helpers for geometric drawing and UI."""
 
 import pygame
 
 
-def draw_chicken_shape(
-    color: tuple[int, int, int], alt_color: tuple[int, int, int]
-) -> pygame.Surface:
-    """Draws a geometric chicken surface."""
-    surface = pygame.Surface((32, 32), pygame.SRCALPHA)
-    surface.fill((0, 0, 0, 0))
+def draw_bubble(
+    surface: pygame.Surface,
+    text: str,
+    font: pygame.font.Font,
+    x: int,
+    y: int,
+    text_color: tuple[int, int, int] = (255, 255, 255),
+    bg_color: tuple[int, int, int] = (30, 30, 40),
+    border_color: tuple[int, int, int] = (255, 215, 0),
+) -> None:
+    """Draws an arcade-style dialog or notification bubble."""
+    rendered_text = font.render(text, True, text_color)
+    text_rect = rendered_text.get_rect()
+    bubble_rect = pygame.Rect(
+        x - text_rect.width // 2 - 10,
+        y - text_rect.height - 16,
+        text_rect.width + 20,
+        text_rect.height + 12,
+    )
 
-    # Outer polygon
-    points = [(16, 0), (32, 32), (22, 24), (10, 24), (0, 32)]
-    pygame.draw.polygon(surface, color, points)
+    pygame.draw.rect(surface, bg_color, bubble_rect, border_radius=6)
+    pygame.draw.rect(surface, border_color, bubble_rect, 2, border_radius=6)
 
-    # Core rect
-    pygame.draw.rect(surface, alt_color, pygame.Rect(12, 12, 8, 12))
+    # Little pointer arrow
+    arrow_pts = [
+        (x - 6, bubble_rect.bottom),
+        (x + 6, bubble_rect.bottom),
+        (x, bubble_rect.bottom + 6),
+    ]
+    pygame.draw.polygon(surface, bg_color, arrow_pts)
+    pygame.draw.polygon(surface, border_color, arrow_pts, 1)
 
-    return surface
-
-
-def draw_monster_shape(
-    color: tuple[int, int, int], eye_color: tuple[int, int, int]
-) -> pygame.Surface:
-    """Draws a geometric monster surface."""
-    surface = pygame.Surface((40, 40), pygame.SRCALPHA)
-    surface.fill((0, 0, 0, 0))
-
-    # Outer diamond
-    points = [(20, 0), (40, 20), (20, 40), (0, 20)]
-    pygame.draw.polygon(surface, color, points)
-
-    # Glowing center eye
-    pygame.draw.circle(surface, eye_color, (20, 20), 6)
-
-    return surface
+    surface.blit(rendered_text, (bubble_rect.left + 10, bubble_rect.top + 6))
